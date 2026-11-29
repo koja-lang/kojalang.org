@@ -3,7 +3,7 @@ layout: docs
 title: Language Reference
 description: The complete Koja language reference covering syntax, types, pattern matching, error handling, value semantics, protocols, concurrency, the standard library, and C FFI.
 permalink: /language/
-koja_version: 0.21.1
+koja_version: 0.21.2
 source_url: https://github.com/koja-lang/koja/blob/main/LANGUAGE.md
 toc_depth: 2
 ---
@@ -1817,7 +1817,7 @@ Every project and dependency package declares two constants from its `koja.toml`
 ```koja
 IO.puts("#{PACKAGE_NAME} #{PACKAGE_VERSION}")  # my_app 1.2.0
 IO.puts(Mathx.PACKAGE_VERSION)                 # 0.4.0
-IO.puts(Koja.version())                        # 0.21.1
+IO.puts(Koja.version())                        # 0.21.2
 ```
 
 ### Visibility
