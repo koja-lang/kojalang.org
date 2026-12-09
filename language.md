@@ -3,7 +3,7 @@ layout: docs
 title: Language Reference
 description: The complete Koja language reference covering syntax, types, pattern matching, error handling, value semantics, protocols, concurrency, the standard library, and C FFI.
 permalink: /language/
-koja_version: 0.21.2
+koja_version: 0.21.3
 source_url: https://github.com/koja-lang/koja/blob/main/LANGUAGE.md
 toc_depth: 2
 ---
@@ -412,6 +412,19 @@ list.filter(n -> n > 3)
 names.map(name -> name.upcase())
 ```
 
+A closure with more than one parameter puts the parameters in parentheses:
+
+```koja
+list.reduce(0, (acc, x) -> acc + x)
+```
+
+A parameter in parentheses can carry a type. Add one when the call does not give the type:
+
+```koja
+list.map((x: Int) -> x + 5)
+list.reduce(0, (acc: Int, x) -> acc + x)
+```
+
 A closure with no parameters writes `()` on the left of the arrow:
 
 ```koja
@@ -419,7 +432,7 @@ Task.async(() -> compute())
 assert Test.crashes(() -> list.get(5).unwrap())
 ```
 
-Both positional and named arguments accept the short form, including arguments to generic functions. Use the block form outside a call argument or when the closure needs multiple parameters or statements.
+Both positional and named arguments accept the short form, including arguments to generic functions. Use the block form outside a call argument or when the closure needs more than one statement.
 
 ### Capture Semantics
 
@@ -1271,14 +1284,9 @@ type Value = Bool | Int | String | List<Value> | Map<String, Value>
 
 fn count(value: Value) -> Int
   match value
-    items: List<Value> ->
-      items.reduce(0, fn (sum: Int, item: Value) -> Int sum + count(item) end)
-
-    fields: Map<String, Value> ->
-      fields.length()
-
-    _ ->
-      1
+    items: List<Value> -> items.reduce(0, (sum, item) -> sum + count(item))
+    fields: Map<String, Value> -> fields.length()
+    _ -> 1
   end
 end
 
@@ -1393,7 +1401,8 @@ end
 
 Generic enum unit variants infer from an enclosing expected type. Expected
 types come from annotations, function and closure returns, control-flow
-arms, struct fields, generic call returns, and the other operand of `==`:
+arms, struct fields, variant payloads, generic call returns, and the other
+operand of `==`:
 
 ```koja
 z: Option<Int32> = Option.None
@@ -1817,7 +1826,7 @@ Every project and dependency package declares two constants from its `koja.toml`
 ```koja
 IO.puts("#{PACKAGE_NAME} #{PACKAGE_VERSION}")  # my_app 1.2.0
 IO.puts(Mathx.PACKAGE_VERSION)                 # 0.4.0
-IO.puts(Koja.version())                        # 0.21.2
+IO.puts(Koja.version())                        # 0.21.3
 ```
 
 ### Visibility
