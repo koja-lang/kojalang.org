@@ -860,7 +860,6 @@ button:focus-visible {
    and the release date after it. */
 .docs-content .release-list {
   padding-left: 0;
-  border-top: 1px solid var(--border);
   list-style: none;
 }
 

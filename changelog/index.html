@@ -6,9 +6,30 @@ source_url: https://github.com/koja-lang/koja/blob/main/CHANGELOG.md
 toc: false
 ---
 
+<p>
+  Release notes for the Koja programming language from 0.12.1 onward. Subscribe
+  to new releases through the
+  <a href="{{ '/changelog/feed.xml' | relative_url }}">Atom feed</a>.
+</p>
+
+{% assign latest = site.releases | last %}
+<h2>{{ latest.title }}</h2>
+<p class="docs-meta">
+  Released {{ latest.date | date: "%B %-d, %Y" }} ·
+  <a href="{{ latest.url | relative_url }}">Permalink</a> ·
+  <a
+    href="https://github.com/koja-lang/koja/releases/tag/v{{ latest.version }}"
+  >
+    GitHub release
+  </a>
+</p>
+{{ latest.content }}
+
+<h2>Earlier releases</h2>
+
 {% assign releases = site.releases | reverse %}
 <ul class="release-list">
-  {% for release in releases %}
+  {% for release in releases offset: 1 %}
   <li>
     <a href="{{ release.url | relative_url }}">{{ release.version }}</a>
     <time datetime="{{ release.date | date: '%Y-%m-%d' }}"
