@@ -24,6 +24,10 @@ The release notes live in `_releases/`, with one file for each Koja release and
 canonical content from the Koja repository's `CHANGELOG.md`. The changelog page
 and its Atom feed live in `changelog/`.
 
+The install script lives in `install.sh`. The site serves it as it is at
+`/install.sh`, and `https://get.kojalang.org` redirects there. CI lints the
+script and runs it on macOS and Linux via `.github/workflows/install-script.yml`.
+
 ## Formatting
 
 CI checks formatting with [Prettier](https://prettier.io). Format everything before committing:

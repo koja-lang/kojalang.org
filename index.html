@@ -19,68 +19,74 @@ layout: default
   </div>
 </section>
 
-<section class="showcase">
-  <div class="window">
-    <div class="window-bar">
-      <span class="dot red"></span>
-      <span class="dot yellow"></span>
-      <span class="dot green"></span>
-      <span class="window-title">point.kojs</span>
-    </div>
-    <pre><code>{% raw %}<span class="kw">struct</span> <span class="ty">Point</span>
-  x: <span class="ty">Int32</span>
-  y: <span class="ty">Int32</span>
-
-  <span class="kw">fn</span> <span class="fn">distance_squared</span>(<span class="kw">self</span>) -&gt; <span class="ty">Int32</span>
-    <span class="kw">self</span>.x * <span class="kw">self</span>.x + <span class="kw">self</span>.y * <span class="kw">self</span>.y
-  <span class="kw">end</span>
-<span class="kw">end</span>
-
-p = <span class="ty">Point</span>{x: <span class="nm">3</span>, y: <span class="nm">4</span>}
-<span class="ty">IO</span>.<span class="fn">puts</span>(<span class="st">"distance² is #{p.distance_squared()}"</span>){% endraw %}</code></pre>
-  </div>
-  <div class="window terminal">
-    <div class="window-bar">
-      <span class="dot red"></span>
-      <span class="dot yellow"></span>
-      <span class="dot green"></span>
-      <span class="window-title">terminal</span>
-    </div>
-    <pre><code>{% raw %}<span class="prompt">$</span> koja run point.kojs
-distance² is 25
-<span class="prompt">$</span> koja build <span class="dim">&amp;&amp;</span> ./point
-distance² is 25{% endraw %}</code></pre>
-  </div>
-</section>
-
 <section class="install" id="install">
   <h2>Get started</h2>
-  <p class="install-lead">
-    Koja is in public preview. Build with it, but read the
-    <a href="{{ '/changelog/' | relative_url }}">CHANGELOG</a>
-    when you upgrade.
-  </p>
-  <div class="window terminal">
-    <div class="window-bar">
-      <span class="dot red"></span>
-      <span class="dot yellow"></span>
-      <span class="dot green"></span>
-      <span class="window-title">terminal</span>
-    </div>
-    <pre><code>{% raw %}<span class="prompt">$</span> asdf plugin add koja https://github.com/koja-lang/asdf-koja.git
-<span class="prompt">$</span> asdf install koja latest
-<span class="prompt">$</span> asdf set --home koja latest
-<span class="prompt">$</span> <span class="ty">echo</span> <span class="st">'IO.puts("hello, world!")'</span> <span class="dim">&gt;</span> hello.kojs
-<span class="prompt">$</span> koja run hello.kojs
-hello, world!{% endraw %}</code></pre>
-  </div>
+  <ol class="steps">
+    <li class="step">
+      <div class="step-text">
+        <h3>Install Koja</h3>
+        <p>
+          The script puts <code>koja</code> in <code>~/.koja/bin</code>. When it
+          finishes, open a new terminal or run <code>exec $SHELL -l</code>.
+        </p>
+      </div>
+      <div class="step-command">
+        <pre><code><span class="prompt">$</span> curl -fsSL https://get.kojalang.org <span class="dim">|</span> sh</code></pre>
+        <button
+          class="copy-button"
+          type="button"
+          data-copy="curl -fsSL https://get.kojalang.org | sh"
+          hidden
+        >
+          <span class="copy-label">Copy</span
+          ><span class="sr-only"> the install command</span>
+        </button>
+      </div>
+    </li>
+    <li class="step">
+      <div class="step-text">
+        <h3>Create a project</h3>
+        <p>
+          <code>koja new</code> writes a project with one source file,
+          <code>src/app.koja</code>, and a test for it.
+        </p>
+      </div>
+      <div class="step-command">
+        <pre><code><span class="prompt">$</span> koja new hello <span class="dim">&amp;&amp;</span> cd hello</code></pre>
+        <button
+          class="copy-button"
+          type="button"
+          data-copy="koja new hello &amp;&amp; cd hello"
+          hidden
+        >
+          <span class="copy-label">Copy</span
+          ><span class="sr-only"> the project command</span>
+        </button>
+      </div>
+    </li>
+    <li class="step">
+      <div class="step-text">
+        <h3>Run it</h3>
+        <p>
+          <code>koja run</code> compiles the project and runs it. Next, read the
+          <a href="{{ '/language/' | relative_url }}">language reference</a>.
+        </p>
+      </div>
+      <div class="step-command">
+        <pre><code><span class="prompt">$</span> koja run
+Hello, Koja!</code></pre>
+        <button class="copy-button" type="button" data-copy="koja run" hidden>
+          <span class="copy-label">Copy</span
+          ><span class="sr-only"> the run command</span>
+        </button>
+      </div>
+    </li>
+  </ol>
   <p class="install-note">
     Prebuilt binaries for macOS (Apple Silicon) and Linux (x86_64, arm64),
-    including the
-    <code>koja-lsp</code> language server. Other platforms can
-    <a href="{{ '/install/' | relative_url }}#building-from-source"
-      >build from source</a
-    >.
+    including the <code>koja-lsp</code> language server. For Homebrew, asdf, and
+    source builds, see
+    <a href="{{ '/install/' | relative_url }}">all install options</a>.
   </p>
 </section>
 

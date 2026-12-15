@@ -1,0 +1,94 @@
+name: Install script
+
+# Lint install.sh and run it on each platform with a prebuilt Koja.
+# The site deploys on push to main, so the pull request run is the
+# gate.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: shellcheck
+        run: shellcheck install.sh
+
+  run:
+    name: Run (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # KOJA_NO_MODIFY_PATH keeps the steps below away from the profile
+      # of the runner.
+      - name: Use a temporary KOJA_HOME
+        run: |
+          echo "KOJA_HOME=$RUNNER_TEMP/koja" >> "$GITHUB_ENV"
+          echo "KOJA_NO_MODIFY_PATH=1" >> "$GITHUB_ENV"
+
+      - name: Install the newest release
+        run: |
+          sh install.sh
+          latest="$(curl -fsSL https://releases.kojalang.org/latest)"
+          "$KOJA_HOME/bin/koja" --version | grep -F "koja $latest"
+
+      - name: Run a script
+        run: |
+          echo 'IO.puts("hello from ci")' > "$RUNNER_TEMP/hello.kojs"
+          [ "$("$KOJA_HOME/bin/koja" run "$RUNNER_TEMP/hello.kojs")" = "hello from ci" ]
+
+      # The script comes in on stdin here, the same as the piped
+      # command in the docs.
+      - name: Install a minor line
+        run: |
+          sh -s -- 0.21 < install.sh
+          "$KOJA_HOME/bin/koja" --version | grep -F "koja 0.21."
+
+      - name: Leave the shell profile alone when asked
+        env:
+          HOME: ${{ runner.temp }}/home-no-modify
+          SHELL: /bin/bash
+        run: |
+          mkdir -p "$HOME"
+          sh install.sh
+          [ ! -e "$HOME/.bashrc" ] && [ ! -e "$HOME/.bash_profile" ]
+
+      # A temporary HOME holds the profile. The second run must not
+      # add the line again.
+      - name: Add the install directory to the shell profile
+        env:
+          HOME: ${{ runner.temp }}/home
+          SHELL: /bin/bash
+          KOJA_NO_MODIFY_PATH: ""
+        run: |
+          mkdir -p "$HOME"
+          case "$(uname -s)" in
+            Darwin) profile="$HOME/.bash_profile" ;;
+            *) profile="$HOME/.bashrc" ;;
+          esac
+          sh install.sh
+          sh install.sh
+          [ "$(grep -cF "$KOJA_HOME/bin" "$profile")" = "1" ]
+
+      - name: Reject a version with no release
+        run: |
+          if sh install.sh 0.0; then
+            echo "::error::install.sh must fail for a version with no release"
+            exit 1
+          fi

@@ -87,6 +87,30 @@ if (releaseLink) {
     .catch(() => {});
 }
 
+/* ---------- copy buttons ---------- */
+
+// A copy button starts hidden. It shows only when the browser can write to
+// the clipboard.
+if (navigator.clipboard) {
+  for (const button of document.querySelectorAll(".copy-button")) {
+    const label = button.querySelector(".copy-label");
+    button.hidden = false;
+    button.addEventListener("click", () => {
+      navigator.clipboard
+        .writeText(button.dataset.copy)
+        .then(() => {
+          label.textContent = "Copied";
+          button.dataset.copied = "true";
+          setTimeout(() => {
+            label.textContent = "Copy";
+            delete button.dataset.copied;
+          }, 2000);
+        })
+        .catch(() => {});
+    });
+  }
+}
+
 /* ---------- docs table of contents ---------- */
 
 const toc = document.querySelector(".docs-toc");
