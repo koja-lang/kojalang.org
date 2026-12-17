@@ -3,7 +3,7 @@ layout: docs
 title: Language Reference
 description: The complete Koja language reference covering syntax, types, pattern matching, error handling, value semantics, protocols, concurrency, the standard library, and C FFI.
 permalink: /language/
-koja_version: 0.21.3
+koja_version: 0.21.4
 source_url: https://github.com/koja-lang/koja/blob/main/LANGUAGE.md
 toc_depth: 2
 ---
@@ -325,7 +325,7 @@ end
 
 `return` is a statement. It cannot appear inside another expression. It can be the last statement of a function or a closure.
 
-Every explicit `return` is typechecked against the declared return type with the same rules as the trailing expression, including numeric literal coercion (`return 5` in a `-> Int8` function produces an `Int8`). A bare `return` in a function that declares a return type is an error, and `return <value>` in a function that returns `Unit` is an error. A `return` whose value diverges (such as `return Kernel.panic("boom")`) is accepted in any function.
+Every explicit `return` is typechecked against the declared return type with the same rules as the trailing expression, including numeric literal coercion (`return 5` in a `-> Int8` function produces an `Int8`). A bare `return` in a function that declares a return type is an error, and `return <value>` in a function that returns `Unit` is an error. A `return` whose value diverges (such as `return Kernel.panic("boom")`) is accepted in any function. A closure with no declared return type checks each `return` against the type of its body (see [Block Closures](#block-closures)).
 
 Scripts (`.kojs`) have no return channel. A bare `return` at the top level ends the script early as a normal exit (exit code 0), while `return <value>` is a compile error. Use `Kernel.exit(code)` to set an exit code, or print the value.
 
@@ -396,6 +396,8 @@ add =
 
 A closure that declares a return type checks its last expression against that type, with the same rules as a function.
 
+A closure with no return type takes the type of its last expression, and each `return` in its body must give that type. A body that ends with a `return` takes the type of its first `return`.
+
 Closure parameters are passed by value, like function parameters:
 
 ```koja
@@ -449,6 +451,24 @@ triple =
 multiplier = 10 # does not affect triple
 triple(5).print() # 15
 ```
+
+A captured variable is also a copy inside the closure body. An assignment in the body changes that copy. The outer variable keeps its value, and each call starts from the captured value:
+
+```koja
+total = 10
+
+add =
+  fn (n: Int) -> Int
+    total = total + n # changes the copy inside the closure
+    total
+  end
+
+add(2).print() # 12
+add(2).print() # 12
+total.print()  # 10
+```
+
+To change the outer variable, assign the result of the call, as in `total = add(2)`.
 
 Captured closures use heap-allocated environment structs.
 
@@ -1826,7 +1846,7 @@ Every project and dependency package declares two constants from its `koja.toml`
 ```koja
 IO.puts("#{PACKAGE_NAME} #{PACKAGE_VERSION}")  # my_app 1.2.0
 IO.puts(Mathx.PACKAGE_VERSION)                 # 0.4.0
-IO.puts(Koja.version())                        # 0.21.3
+IO.puts(Koja.version())                        # 0.21.4
 ```
 
 ### Visibility
